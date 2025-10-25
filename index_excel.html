@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Tablas Editables - Tipo Excel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .main-card {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #FF8C00, #FFB84D);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0;
+        }
+        .content {
+            padding: 40px;
+        }
+        .feature-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-color: #FF8C00;
+        }
+        .feature-icon {
+            font-size: 3rem;
+            color: #FF8C00;
+            margin-bottom: 15px;
+        }
+        .btn-custom {
+            background: linear-gradient(135deg, #FF8C00, #FFB84D);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-custom:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255,140,0,0.4);
+            color: white;
+        }
+        .badge-new {
+            background: #28a745;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            margin-left: 10px;
+        }
+        .keyboard-hint {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        .keyboard-hint kbd {
+            background: #495057;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 5px;
+            margin: 0 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-card">
+        <div class="header">
+            <i class="fas fa-table fa-3x mb-3"></i>
+            <h1>Sistema de Tablas Editables</h1>
+            <p class="mb-0">Edición tipo Excel con guardado automático</p>
+        </div>
+        
+        <div class="content">
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle me-2"></i>
+                <strong>¡Sistema actualizado!</strong> Todas las tablas ahora soportan edición inline tipo Excel.
+            </div>
+            
+            <!-- Trabajadores -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="feature-card text-center">
+                        <i class="fas fa-users feature-icon"></i>
+                        <h4>Gestión de Trabajadores<span class="badge-new">NUEVO</span></h4>
+                        <p class="text-muted">Edita nombre, teléfono, email y especialidad directamente en la tabla</p>
+                        <a href="trabajadores_ui_excel.php" class="btn btn-custom">
+                            <i class="fas fa-edit me-2"></i>Abrir Tabla Editable
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Transferencias -->
+                <div class="col-md-6">
+                    <div class="feature-card text-center">
+                        <i class="fas fa-exchange-alt feature-icon"></i>
+                        <h4>Transferencias<span class="badge-new">NUEVO</span></h4>
+                        <p class="text-muted">Actualiza items, tipo de prenda, color, talla y trabajador asignado</p>
+                        <a href="transferencias_ui_excel.php" class="btn btn-custom">
+                            <i class="fas fa-edit me-2"></i>Abrir Tabla Editable
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Control de Entrada -->
+            <div class="feature-card text-center">
+                <i class="fas fa-clipboard-check feature-icon"></i>
+                <h4>Control de Entrada - Tabla de Tallas<span class="badge-new">MEJORADO</span></h4>
+                <p class="text-muted">Navegación mejorada con teclado + copiar/pegar desde Excel</p>
+                <a href="control_entrada_almacen2.php" class="btn btn-custom">
+                    <i class="fas fa-keyboard me-2"></i>Abrir Control de Entrada
+                </a>
+            </div>
+            
+            <!-- Características -->
+            <h3 class="mt-4 mb-3"><i class="fas fa-star text-warning me-2"></i>Características Principales</h3>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="text-center p-3">
+                        <i class="fas fa-mouse-pointer fa-2x text-primary mb-2"></i>
+                        <h6>Clic para Editar</h6>
+                        <small class="text-muted">Click directo en cualquier celda</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-center p-3">
+                        <i class="fas fa-save fa-2x text-success mb-2"></i>
+                        <h6>Guardado Automático</h6>
+                        <small class="text-muted">Sin botones, se guarda solo</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-center p-3">
+                        <i class="fas fa-keyboard fa-2x text-info mb-2"></i>
+                        <h6>Navegación con Teclado</h6>
+                        <small class="text-muted">Enter, Tab y flechas</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Atajos de Teclado -->
+            <div class="keyboard-hint">
+                <h6><i class="fas fa-info-circle me-2"></i>Atajos de Teclado:</h6>
+                <div class="d-flex flex-wrap gap-3">
+                    <span><kbd>Click</kbd> = Editar</span>
+                    <span><kbd>Enter</kbd> = Guardar y bajar</span>
+                    <span><kbd>Tab</kbd> = Siguiente campo</span>
+                    <span><kbd>Shift</kbd>+<kbd>Tab</kbd> = Campo anterior</span>
+                    <span><kbd>Esc</kbd> = Cancelar</span>
+                    <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> = Navegar</span>
+                    <span><kbd>Ctrl</kbd>+<kbd>V</kbd> = Pegar desde Excel</span>
+                </div>
+            </div>
+            
+            <!-- Documentación -->
+            <h3 class="mt-4 mb-3"><i class="fas fa-book text-info me-2"></i>Documentación</h3>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6><i class="fas fa-rocket me-2"></i>Inicio Rápido</h6>
+                            <a href="INICIO_RAPIDO_EDICION_EXCEL.txt" target="_blank" class="btn btn-sm btn-outline-primary w-100">
+                                <i class="fas fa-file-alt me-1"></i>Ver Guía Rápida
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6><i class="fas fa-book-open me-2"></i>Guía Completa</h6>
+                            <a href="GUIA_EDICION_EXCEL.md" target="_blank" class="btn btn-sm btn-outline-success w-100">
+                                <i class="fas fa-book me-1"></i>Manual de Usuario
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6><i class="fas fa-code me-2"></i>Documentación Técnica</h6>
+                            <a href="README_TABLAS_EDITABLES.md" target="_blank" class="btn btn-sm btn-outline-danger w-100">
+                                <i class="fas fa-cogs me-1"></i>Para Desarrolladores
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Versiones Originales -->
+            <div class="alert alert-info mt-4">
+                <h6><i class="fas fa-info-circle me-2"></i>Versiones Originales</h6>
+                <p class="mb-2">Las páginas originales siguen disponibles sin cambios:</p>
+                <div class="d-flex gap-2">
+                    <a href="trabajadores_ui.php" class="btn btn-sm btn-outline-secondary">
+                        <i class="fas fa-users me-1"></i>Trabajadores (Solo lectura)
+                    </a>
+                    <a href="transferencias_ui.php" class="btn btn-sm btn-outline-secondary">
+                        <i class="fas fa-exchange-alt me-1"></i>Transferencias (Solo lectura)
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            <div class="text-center mt-4 pt-4 border-top">
+                <p class="text-muted mb-0">
+                    <i class="fas fa-lightbulb me-1"></i>
+                    <strong>Tip:</strong> Haz clic en cualquier celda para comenzar a editar
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
