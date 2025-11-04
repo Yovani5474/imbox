@@ -256,22 +256,29 @@ class Usuario {
      * Verificar si hay sesión activa
      */
     public static function sesionActiva() {
-        return isset($_SESSION['usuario_id']);
+        // ⚠️ LOGIN DESACTIVADO TEMPORALMENTE
+        // Simular sesión activa para desarrollo
+        if (!isset($_SESSION['usuario_id'])) {
+            $_SESSION['usuario_id'] = 1;
+            $_SESSION['usuario_nombre'] = 'CRISTIAN';
+            $_SESSION['usuario_email'] = 'cristian@imbox.local';
+            $_SESSION['usuario_rol'] = 'admin';
+        }
+        return true;
+        // return isset($_SESSION['usuario_id']);
     }
 
     /**
      * Obtener usuario actual
      */
     public static function usuarioActual() {
-        if (self::sesionActiva()) {
-            return [
-                'id' => $_SESSION['usuario_id'],
-                'nombre' => $_SESSION['usuario_nombre'],
-                'email' => $_SESSION['usuario_email'],
-                'rol' => $_SESSION['usuario_rol']
-            ];
-        }
-        return null;
+        self::sesionActiva(); // Asegurar que la sesión esté inicializada
+        return [
+            'id' => $_SESSION['usuario_id'] ?? 1,
+            'nombre' => $_SESSION['usuario_nombre'] ?? 'CRISTIAN',
+            'email' => $_SESSION['usuario_email'] ?? 'cristian@imbox.local',
+            'rol' => $_SESSION['usuario_rol'] ?? 'admin'
+        ];
     }
 }
 ?>

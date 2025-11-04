@@ -166,6 +166,9 @@ tbody tr:nth-child(10) { animation-delay: 1.05s; }
 </style>
 </head>
 <body>
+    <?php $loading_message = 'Cargando Historial de Cambios...'; ?>
+    <?php include __DIR__ . '/includes/loading_screen.php'; ?>
+    
     <div class="container-fluid">
         <div class="main-container">
             

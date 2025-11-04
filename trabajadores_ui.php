@@ -34,6 +34,9 @@
   </style>
 </head>
 <body>
+  <?php $loading_message = 'Cargando Trabajadores...'; ?>
+  <?php include __DIR__ . '/includes/loading_screen.php'; ?>
+  
   <div class="container-fluid">
     <div class="main-container">
       

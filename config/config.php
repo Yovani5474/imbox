@@ -8,7 +8,7 @@ if (!defined('DB_NAME')) {
     if ($envDb !== false && $envDb !== '') {
         define('DB_NAME', $envDb);
     } else {
-        define('DB_NAME', 'control_almacen'); // valor por defecto (almacén 1)
+        define('DB_NAME', 'control_almacen'); // Base de datos del almacén
     }
 }
 

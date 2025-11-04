@@ -56,12 +56,112 @@ $ultimas_transferencias = array_slice($transferencias, 0, 5);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Empaque | Dashboard Principal</title>
+    <title>Empaque | Panel de Control</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/2/css/styles.css">
     <link rel="stylesheet" href="/2/css/almacen1.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
+        /* ================================================
+           PANTALLA DE CARGA
+           ================================================ */
+        
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #FF8C00 0%, #FFB84D 50%, #FFA500 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+        
+        #loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .loader {
+            width: 80px;
+            height: 80px;
+            border: 8px solid rgba(255, 255, 255, 0.3);
+            border-top: 8px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            margin-top: 30px;
+            color: white;
+            font-size: 1.5em;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            animation: fadeInOut 2s ease-in-out infinite;
+        }
+        
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .loading-progress {
+            width: 200px;
+            height: 4px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        
+        .loading-progress-bar {
+            height: 100%;
+            background: white;
+            border-radius: 10px;
+            animation: progress 2s ease-in-out infinite;
+        }
+        
+        @keyframes progress {
+            0% { width: 0%; }
+            50% { width: 70%; }
+            100% { width: 100%; }
+        }
+        
+        .loading-logo {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .loading-logo i {
+            font-size: 2.5em;
+            color: #FF8C00;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
         /* ================================================
            DISEÑO ULTRA-PREMIUM DASHBOARD - ALMACÉN 2
            ================================================ */
@@ -580,9 +680,41 @@ $ultimas_transferencias = array_slice($transferencias, 0, 5);
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-3px); }
         }
+        
+        /* Estilos para gráficos Chart.js */
+        #chartEstados,
+        #chartActividad {
+            max-width: 100% !important;
+            max-height: 250px !important;
+            width: 100% !important;
+            height: 250px !important;
+        }
+        
+        .stat-card canvas {
+            display: block !important;
+            box-sizing: border-box !important;
+        }
     </style>
 </head>
 <body>
+    <!-- Pantalla de Carga -->
+    <div id="loading-screen">
+        <div class="loading-logo">
+            <i class="fas fa-box-open"></i>
+        </div>
+        <div class="loader"></div>
+        <div class="loading-text">Cargando Panel de Control...</div>
+        <div class="loading-progress">
+            <div class="loading-progress-bar"></div>
+        </div>
+        <div style="margin-top: 15px; color: rgba(255,255,255,0.8); font-size: 0.9em;">
+            <i class="fas fa-warehouse"></i> Almacén 2 - Área de Empaque
+        </div>
+        <div style="margin-top: 8px; color: rgba(255,255,255,0.6); font-size: 0.85em;">
+            Sistema IMBOX v1.0
+        </div>
+    </div>
+
     <div class="dashboard-container">
         
         <!-- Welcome Card -->
@@ -729,14 +861,48 @@ $ultimas_transferencias = array_slice($transferencias, 0, 5);
         <!-- Acciones Secundarias -->
         <div class="row g-3 mb-4">
             <div class="col-md-12">
-                <div class="text-center">
-                    <a href="reportes.php" class="btn btn-outline-success btn-lg me-2">
-                        <i class="fas fa-file-export me-2"></i>Generar Reportes
-                    </a>
-                    <br>
-                    <small class="d-block text-white mt-2">
-                        <i class="fas fa-download me-1"></i>Exportar datos a Excel o PDF
-                    </small>
+                <div class="stat-card" style="background: linear-gradient(135deg, #28A745 0%, #20C997 100%); border: none;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="text-white mb-1">
+                                <i class="fas fa-chart-bar me-2"></i>Reportes y Análisis
+                            </h5>
+                            <p class="text-white mb-0" style="opacity: 0.9;">
+                                <i class="fas fa-download me-1"></i>Exportar datos a Excel o PDF
+                            </p>
+                        </div>
+                        <div>
+                            <a href="reportes.php" class="btn btn-light btn-lg shadow-sm">
+                                <i class="fas fa-file-export me-2"></i>Generar Reportes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráficos de Estadísticas -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="stat-card h-100">
+                    <h6 class="mb-3">
+                        <i class="fas fa-chart-pie text-warning me-2"></i>
+                        Distribución por Estado
+                    </h6>
+                    <div style="position: relative; height: 250px; max-height: 250px;">
+                        <canvas id="chartEstados" width="400" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="stat-card h-100">
+                    <h6 class="mb-3">
+                        <i class="fas fa-chart-line text-success me-2"></i>
+                        Actividad de Transferencias
+                    </h6>
+                    <div style="position: relative; height: 250px; max-height: 250px;">
+                        <canvas id="chartActividad" width="400" height="250"></canvas>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1027,12 +1193,211 @@ $ultimas_transferencias = array_slice($transferencias, 0, 5);
             document.head.appendChild(additionalStyles);
         });
         
-        // Console art
-        console.log('%c🎨 Dashboard Premium IMBOX - Área de Empaque', 
-            'font-size: 18px; font-weight: bold; background: linear-gradient(90deg, #FF8C00, #FFA500); ' +
-            'color: white; padding: 10px 20px; border-radius: 10px;');
-        console.log('%c✨ Diseño con Animaciones Avanzadas', 
-            'font-size: 14px; color: #FF8C00; font-weight: bold;');
+        // Ocultar pantalla de carga
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                const loadingScreen = document.getElementById('loading-screen');
+                if (loadingScreen) {
+                    loadingScreen.classList.add('hidden');
+                    setTimeout(function() {
+                        loadingScreen.remove();
+                    }, 500);
+                }
+            }, 300);
+        });
+        
+        setTimeout(function() {
+            const loadingScreen = document.getElementById('loading-screen');
+            if (loadingScreen) {
+                loadingScreen.classList.add('hidden');
+                setTimeout(function() {
+                    loadingScreen.remove();
+                }, 500);
+            }
+        }, 5000);
+        
+        // ==========================================
+    // GRÁFICOS CON CHART.JS
+    // ==========================================
+    
+    // Variables globales para los gráficos
+    let chartEstadosInstance = null;
+    let chartActividadInstance = null;
+    let chartsInitialized = false;
+    
+    // Función para inicializar gráficos
+    function initCharts() {
+        // Evitar inicialización múltiple
+        if (chartsInitialized) {
+            console.log('Gráficos ya inicializados');
+            return;
+        }
+        
+        // Gráfico de Distribución por Estado
+        const ctxEstados = document.getElementById('chartEstados');
+        if (ctxEstados && !chartEstadosInstance) {
+            chartEstadosInstance = new Chart(ctxEstados, {
+            type: 'doughnut',
+            data: {
+                labels: ['Pendientes', 'Recibidas', 'Completadas'],
+                datasets: [{
+                    data: [<?php echo $stats['pendientes']; ?>, <?php echo $stats['recibidas']; ?>, <?php echo $stats['completadas']; ?>],
+                    backgroundColor: [
+                        'rgba(255, 193, 7, 0.8)',   // Warning - Pendientes
+                        'rgba(23, 162, 184, 0.8)',  // Info - Recibidas
+                        'rgba(40, 167, 69, 0.8)'    // Success - Completadas
+                    ],
+                    borderColor: [
+                        'rgba(255, 193, 7, 1)',
+                        'rgba(23, 162, 184, 1)',
+                        'rgba(40, 167, 69, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: false, // Deshabilitar animación completamente
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#2C2C2C',
+                            font: {
+                                size: 12,
+                                weight: '600'
+                            },
+                            padding: 15
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        padding: 12,
+                        borderColor: '#FF8C00',
+                        borderWidth: 2
+                    }
+                }
+            }
+        });
+    }
+    
+    // Gráfico de Actividad de Transferencias
+    const ctxActividad = document.getElementById('chartActividad');
+    if (ctxActividad && !chartActividadInstance) {
+        chartActividadInstance = new Chart(ctxActividad, {
+            type: 'bar',
+            data: {
+                labels: ['Total', 'Pendientes', 'Recibidas', 'Completadas', 'Trabajadores'],
+                datasets: [{
+                    label: 'Cantidad',
+                    data: [
+                        <?php echo $stats['total_transferencias']; ?>,
+                        <?php echo $stats['pendientes']; ?>,
+                        <?php echo $stats['recibidas']; ?>,
+                        <?php echo $stats['completadas']; ?>,
+                        <?php echo $stats['trabajadores_activos']; ?>
+                    ],
+                    backgroundColor: [
+                        'rgba(255, 140, 0, 0.8)',   // Naranja - Total
+                        'rgba(255, 193, 7, 0.8)',   // Warning - Pendientes
+                        'rgba(23, 162, 184, 0.8)',  // Info - Recibidas
+                        'rgba(40, 167, 69, 0.8)',   // Success - Completadas
+                        'rgba(108, 117, 125, 0.8)'  // Gray - Trabajadores
+                    ],
+                    borderColor: [
+                        'rgba(255, 140, 0, 1)',
+                        'rgba(255, 193, 7, 1)',
+                        'rgba(23, 162, 184, 1)',
+                        'rgba(40, 167, 69, 1)',
+                        'rgba(108, 117, 125, 1)'
+                    ],
+                    borderWidth: 2,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: false, // Deshabilitar animación completamente
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1,
+                            color: '#2C2C2C',
+                            font: {
+                                size: 11,
+                                weight: '600'
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#2C2C2C',
+                            font: {
+                                size: 11,
+                                weight: '600'
+                            }
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        padding: 12,
+                        borderColor: '#FF8C00',
+                        borderWidth: 2
+                    }
+                }
+            }
+        });
+    }
+    
+        // Marcar como inicializados
+        chartsInitialized = true;
+        console.log('✅ Gráficos inicializados correctamente');
+    }
+    
+    // Llamar a la función de inicialización solo una vez cuando el DOM esté listo
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initCharts);
+    } else {
+        // DOM ya está listo
+        initCharts();
+    }
+    
+    // Console message personalizado
+    console.log('%c🎨 Dashboard Premium IMBOX - Área de Empaque', 
+        'font-size: 18px; font-weight: bold; background: linear-gradient(90deg, #FF8C00, #FFA500); ' +
+        'color: white; padding: 10px 20px; border-radius: 10px;');
+    console.log('%c✨ Diseño con Animaciones Avanzadas', 
+        'font-size: 14px; color: #FF8C00; font-weight: bold;');
+    console.log('%c📊 Gráficos Chart.js Implementados', 
+        'font-size: 14px; color: #28A745; font-weight: bold;');
     </script>
 </body>
 </html>

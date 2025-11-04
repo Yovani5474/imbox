@@ -172,7 +172,7 @@ body {
     font-weight: 600;
 }
 
-.stat-icon {
+/*.stat-icon {
     font-size: 3rem;
     color: var(--imbox-primary);
     opacity: 0.15;

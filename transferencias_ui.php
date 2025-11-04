@@ -120,6 +120,9 @@ foreach ($list as $row) {
     </style>
 </head>
 <body>
+    <?php $loading_message = 'Cargando Transferencias...'; ?>
+    <?php include __DIR__ . '/includes/loading_screen.php'; ?>
+    
     <div class="container-fluid">
         <div class="main-container">
             

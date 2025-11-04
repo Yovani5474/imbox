@@ -23,12 +23,51 @@ $stats = [
     'completado' => 0
 ];
 
+$stats_prendas = [];
+$stats_colores = [];
+$stats_tallas = [];
+$total_items = 0;
+
 foreach ($transferencias as $row) {
     $estado = strtolower($row['estado'] ?? 'pendiente');
     if (isset($stats[$estado])) {
         $stats[$estado]++;
     }
+    
+    // Contar items totales
+    $items = intval($row['total_items'] ?? 0);
+    $total_items += $items;
+    
+    // Contar por tipo de prenda
+    $tipo = $row['tipo_prenda'] ?? 'Sin especificar';
+    if (!isset($stats_prendas[$tipo])) {
+        $stats_prendas[$tipo] = 0;
+    }
+    $stats_prendas[$tipo] += $items;
+    
+    // Contar por color
+    $color = $row['color'] ?? 'Sin especificar';
+    if ($color && $color !== '') {
+        if (!isset($stats_colores[$color])) {
+            $stats_colores[$color] = 0;
+        }
+        $stats_colores[$color] += $items;
+    }
+    
+    // Contar por talla
+    $talla = $row['talla'] ?? 'Sin especificar';
+    if ($talla && $talla !== '') {
+        if (!isset($stats_tallas[$talla])) {
+            $stats_tallas[$talla] = 0;
+        }
+        $stats_tallas[$talla] += $items;
+    }
 }
+
+// Ordenar por cantidad (mayor a menor)
+arsort($stats_prendas);
+arsort($stats_colores);
+ksort($stats_tallas); // Ordenar tallas alfabéticamente
 
 function h($s) { return htmlspecialchars($s ?? ''); }
 ?>
@@ -131,6 +170,9 @@ tbody tr:nth-child(10) { animation-delay: 1.05s; }
 </style>
 </head>
 <body>
+    <?php $loading_message = 'Cargando Reportes...'; ?>
+    <?php include __DIR__ . '/includes/loading_screen.php'; ?>
+    
     <div class="container-fluid">
         <div class="main-container">
             
@@ -226,6 +268,191 @@ tbody tr:nth-child(10) { animation-delay: 1.05s; }
                 </form>
             </div>
 
+            <!-- Tablero de Estadísticas Detalladas -->
+            <div class="filter-card" style="background: linear-gradient(135deg, #FFF8F0 0%, #FFFFFF 100%); border-left: 4px solid #FF8C00;">
+                <h5 class="text-imbox-dark mb-4">
+                    <i class="fas fa-chart-bar text-imbox-orange me-2"></i>
+                    Resumen de Datos para Exportación
+                </h5>
+                
+                <!-- Total de Items -->
+                <div class="alert alert-warning border-0 mb-4" style="background: linear-gradient(135deg, #FFA500 0%, #FFB84D 100%);">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h3 class="text-white mb-0">
+                                <i class="fas fa-boxes me-2"></i>
+                                Total de Items: <strong><?php echo number_format($total_items); ?></strong>
+                            </h3>
+                            <p class="text-white mb-0" style="opacity: 0.9;">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Suma de todas las prendas en las <?php echo $stats['total']; ?> transferencias
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="text-white" style="font-size: 3rem; font-weight: bold; opacity: 0.3;">
+                                📦
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Por Tipo de Prenda -->
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-tshirt me-2"></i>
+                                    Por Tipo de Prenda
+                                </h6>
+                            </div>
+                            <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Tipo</th>
+                                            <th class="text-end">Cantidad</th>
+                                            <th class="text-end">%</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($stats_prendas as $tipo => $cantidad): 
+                                            $porcentaje = $total_items > 0 ? ($cantidad / $total_items) * 100 : 0;
+                                        ?>
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-light text-dark">
+                                                    <?php echo h($tipo); ?>
+                                                </span>
+                                            </td>
+                                            <td class="text-end">
+                                                <strong class="text-primary"><?php echo number_format($cantidad); ?></strong>
+                                            </td>
+                                            <td class="text-end">
+                                                <small class="text-muted"><?php echo number_format($porcentaje, 1); ?>%</small>
+                                            </td>
+                                        </tr>
+                                        <?php endforeach; ?>
+                                        <?php if (empty($stats_prendas)): ?>
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted">
+                                                <i class="fas fa-inbox me-1"></i>Sin datos
+                                            </td>
+                                        </tr>
+                                        <?php endif; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Por Color -->
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-palette me-2"></i>
+                                    Por Color
+                                </h6>
+                            </div>
+                            <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Color</th>
+                                            <th class="text-end">Cantidad</th>
+                                            <th class="text-end">%</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($stats_colores as $color => $cantidad): 
+                                            $porcentaje = $total_items > 0 ? ($cantidad / $total_items) * 100 : 0;
+                                        ?>
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-light text-dark">
+                                                    <?php echo h($color); ?>
+                                                </span>
+                                            </td>
+                                            <td class="text-end">
+                                                <strong class="text-success"><?php echo number_format($cantidad); ?></strong>
+                                            </td>
+                                            <td class="text-end">
+                                                <small class="text-muted"><?php echo number_format($porcentaje, 1); ?>%</small>
+                                            </td>
+                                        </tr>
+                                        <?php endforeach; ?>
+                                        <?php if (empty($stats_colores)): ?>
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted">
+                                                <i class="fas fa-inbox me-1"></i>Sin datos
+                                            </td>
+                                        </tr>
+                                        <?php endif; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Por Talla -->
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-warning text-dark">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-ruler me-2"></i>
+                                    Por Talla
+                                </h6>
+                            </div>
+                            <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Talla</th>
+                                            <th class="text-end">Cantidad</th>
+                                            <th class="text-end">%</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($stats_tallas as $talla => $cantidad): 
+                                            $porcentaje = $total_items > 0 ? ($cantidad / $total_items) * 100 : 0;
+                                        ?>
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-light text-dark">
+                                                    <?php echo h($talla); ?>
+                                                </span>
+                                            </td>
+                                            <td class="text-end">
+                                                <strong class="text-warning"><?php echo number_format($cantidad); ?></strong>
+                                            </td>
+                                            <td class="text-end">
+                                                <small class="text-muted"><?php echo number_format($porcentaje, 1); ?>%</small>
+                                            </td>
+                                        </tr>
+                                        <?php endforeach; ?>
+                                        <?php if (empty($stats_tallas)): ?>
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted">
+                                                <i class="fas fa-inbox me-1"></i>Sin datos
+                                            </td>
+                                        </tr>
+                                        <?php endif; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nota informativa -->
+                <div class="alert alert-info border-0 mt-3 mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    <strong>Nota:</strong> Estos datos reflejan TODAS las transferencias. 
+                    Usa los filtros arriba para ver estadísticas específicas antes de exportar.
+                </div>
+            </div>
+
             <!-- Opciones de Exportación -->
             <div class="row g-4">
                 
@@ -303,56 +530,102 @@ tbody tr:nth-child(10) { animation-delay: 1.05s; }
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Exportar a Excel (CSV) - Todos los datos
+        // Exportar a Excel (CSV) - Siempre aplica filtros si existen
         function exportarExcel() {
-            window.location.href = 'api/exportar.php?formato=excel';
+            const params = obtenerFiltros();
+            const url = params ? 'api/exportar.php?formato=excel&' + params : 'api/exportar.php?formato=excel';
+            
+            // Log para verificar filtros
+            if (params) {
+                console.log('✅ Exportando Excel CON filtros:', params);
+            } else {
+                console.log('📊 Exportando Excel SIN filtros (todos los datos)');
+            }
+            
+            window.location.href = url;
         }
 
-        // Exportar a Excel con filtros
+        // Exportar a Excel con filtros (alias para compatibilidad)
         function exportarExcelFiltrado() {
-            const params = obtenerFiltros();
-            window.location.href = 'api/exportar.php?formato=excel&' + params;
+            exportarExcel();
         }
 
-        // Exportar a PDF - Todos los datos
+        // Exportar a PDF - Siempre aplica filtros si existen
         function exportarPDF() {
-            window.open('api/exportar.php?formato=pdf', '_blank');
+            const params = obtenerFiltros();
+            const url = params ? 'api/exportar.php?formato=pdf&' + params : 'api/exportar.php?formato=pdf';
+            window.open(url, '_blank');
         }
 
-        // Exportar a PDF con filtros
+        // Exportar a PDF con filtros (alias para compatibilidad)
         function exportarPDFFiltrado() {
-            const params = obtenerFiltros();
-            window.open('api/exportar.php?formato=pdf&' + params, '_blank');
+            exportarPDF();
         }
 
         // Obtener parámetros de filtros
         function obtenerFiltros() {
+            const estado = document.getElementById('filtroEstado')?.value || '';
+            const trabajador = document.getElementById('filtroTrabajador')?.value || '';
+            const fechaDesde = document.getElementById('filtroFechaDesde')?.value || '';
+            const fechaHasta = document.getElementById('filtroFechaHasta')?.value || '';
+
+            console.log('🔍 Valores de filtros detectados:', {
+                estado: estado,
+                trabajador: trabajador,
+                fechaDesde: fechaDesde,
+                fechaHasta: fechaHasta
+            });
+
+            let params = [];
+            if (estado && estado !== '') params.push('estado=' + encodeURIComponent(estado));
+            if (trabajador && trabajador !== '') params.push('trabajador_id=' + encodeURIComponent(trabajador));
+            if (fechaDesde && fechaDesde !== '') params.push('fecha_desde=' + encodeURIComponent(fechaDesde));
+            if (fechaHasta && fechaHasta !== '') params.push('fecha_hasta=' + encodeURIComponent(fechaHasta));
+
+            const queryString = params.join('&');
+            console.log('📤 Query string generado:', queryString);
+            
+            return queryString;
+        }
+
+        // Mostrar indicador visual cuando hay filtros activos
+        function actualizarIndicadorFiltros() {
             const estado = document.getElementById('filtroEstado').value;
             const trabajador = document.getElementById('filtroTrabajador').value;
             const fechaDesde = document.getElementById('filtroFechaDesde').value;
             const fechaHasta = document.getElementById('filtroFechaHasta').value;
-
-            let params = [];
-            if (estado) params.push('estado=' + encodeURIComponent(estado));
-            if (trabajador) params.push('trabajador_id=' + encodeURIComponent(trabajador));
-            if (fechaDesde) params.push('fecha_desde=' + encodeURIComponent(fechaDesde));
-            if (fechaHasta) params.push('fecha_hasta=' + encodeURIComponent(fechaHasta));
-
-            return params.join('&');
-        }
-
-        // Mostrar indicador visual cuando hay filtros activos
-        document.getElementById('filterForm').addEventListener('change', function() {
-            const hayFiltros = document.getElementById('filtroEstado').value ||
-                              document.getElementById('filtroTrabajador').value ||
-                              document.getElementById('filtroFechaDesde').value;
             
-            if (hayFiltros) {
-                document.querySelectorAll('.btn-outline-success, .btn-outline-danger').forEach(btn => {
-                    btn.classList.add('border-3');
-                });
-            }
-        });
+            const hayFiltros = estado || trabajador || fechaDesde || fechaHasta;
+            
+            // Actualizar botones de exportación
+            const botonesExportar = document.querySelectorAll('.btn-success, .btn-danger');
+            botonesExportar.forEach(btn => {
+                if (hayFiltros) {
+                    // Cambiar texto del botón para indicar que usa filtros
+                    if (btn.textContent.includes('Excel')) {
+                        btn.innerHTML = '<i class="fas fa-filter me-2"></i>Descargar Excel (Con Filtros)';
+                    } else if (btn.textContent.includes('PDF')) {
+                        btn.innerHTML = '<i class="fas fa-filter me-2"></i>Generar PDF (Con Filtros)';
+                    }
+                    btn.classList.add('border', 'border-warning', 'border-3');
+                } else {
+                    // Texto original
+                    if (btn.textContent.includes('Excel')) {
+                        btn.innerHTML = '<i class="fas fa-download me-2"></i>Descargar Excel';
+                    } else if (btn.textContent.includes('PDF')) {
+                        btn.innerHTML = '<i class="fas fa-file-pdf me-2"></i>Generar PDF';
+                    }
+                    btn.classList.remove('border', 'border-warning', 'border-3');
+                }
+            });
+        }
+        
+        // Ejecutar al cargar y al cambiar filtros
+        document.addEventListener('DOMContentLoaded', actualizarIndicadorFiltros);
+        document.getElementById('filtroEstado')?.addEventListener('change', actualizarIndicadorFiltros);
+        document.getElementById('filtroTrabajador')?.addEventListener('change', actualizarIndicadorFiltros);
+        document.getElementById('filtroFechaDesde')?.addEventListener('change', actualizarIndicadorFiltros);
+        document.getElementById('filtroFechaHasta')?.addEventListener('change', actualizarIndicadorFiltros);
     </script>
 </body>
 </html>

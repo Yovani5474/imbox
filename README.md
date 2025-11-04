@@ -1,15 +1,30 @@
-Simple inventory app (basic)
+# 📦 Sistema de Control de Almacén - IMBOX
 
-Endpoints:
-- GET /api/items.php
-- POST /api/items.php
-- GET /api/items.php/{id}
-- PUT /api/items.php/{id}
-- DELETE /api/items.php/{id}
+## ⚡ Inicio Rápido
 
-Data stored in `data/items.json` (JSON array).
+### 🏠 Desarrollo Local (XAMPP)
 
-Open `http://localhost/2/` to use the UI.
+**¡IMPORTANTE! No puedes conectarte a InfinityFree desde tu PC.**
+
+1. **Activar auto-detección:**
+   ```bash
+   copy config\database.auto.php config\database.php
+   ```
+
+2. **Iniciar XAMPP** (Apache + MySQL)
+
+3. **Crear BD local:**
+   - Abrir phpMyAdmin: `http://localhost/phpmyadmin`
+   - Crear BD: `control_almacen`
+   - Importar: `database/schema_tablas.sql`
+   - Importar: `database/datos_iniciales.sql`
+
+4. **Probar:** `http://localhost/2/test_infinityfree.php`
+
+**Ver guía completa:** `INICIO_RAPIDO.md`
+
+---
+
 # Sistema de Control de Almacén - Transferencias
 
 Sistema completo de control de entrada de almacén con gestión de transferencias entre almacenes, basado en el formulario de control de recepción.
@@ -300,3 +315,93 @@ Para soporte técnico o consultas sobre el sistema, revisar:
 ## Licencia
 
 Este proyecto está desarrollado para uso interno y educativo.
+   
+## usuarios
+
+textil o custureros (REEMPLAZAR EN BASE DE DATOS)
+
+1.CARLOS
+2.WILIAN
+3.CLEMENTE
+4.ERIKA
+5.LUZ
+6.LIZ
+7.ELVA
+
+## encargados
+
+1. ARACELI Almacen 2
+2. LISBETH Almacen 2
+3. YOVANI   Almacen 2
+3. WILDER   Almacen 1
+
+Admin: cristian
+
+
+## ROPA
+
+1.POLERA CLASICA CERRADO
+2.POLERA CLASICA CIERRE
+3.POLERA CUELLO REDONDO
+4.POLERA CLASICA - ESTAMPADO
+5.POLERA CLASICA - REVOLT
+6.BUSO UNISEX
+7.BUSO EXTRAOVERSIEZE
+8.POLERA BALACLAVA ADULTO
+9.POLERA CUELLO REDONDO IMBOX
+
+## colores y codigos
+
+Agrega todos los colores y codigos que se usan en el registro de sistema
+
+---
+
+## 🚀 Despliegue en InfinityFree
+
+### Credenciales de Producción
+
+**Base de Datos MySQL:**
+```
+Host:     sql303.infinityfree.com
+Puerto:   3306
+Usuario:  if0_40096200
+Password: TazLBTRzaYzlV1O
+Database: if0_40096200_control_almacen
+```
+
+### Archivos de Configuración
+
+Para desplegar en InfinityFree:
+
+1. **Renombrar archivos:**
+   ```bash
+   copy config\database.php.infinityfree config\database.php
+   copy .env.infinityfree .env
+   ```
+
+2. **Importar base de datos:**
+   - Acceder a phpMyAdmin en InfinityFree
+   - Importar `database/schema_tablas.sql`
+   - Importar `database/datos_iniciales.sql`
+
+3. **Subir archivos por FTP:**
+   - Host: ftpupload.net
+   - Usuario: if0_40096200
+   - Subir todos los archivos a `/htdocs/2/`
+
+4. **Verificar instalación:**
+   - Acceder a `test_infinityfree.php`
+   - Verificar que todo esté funcionando
+   - **Eliminar** el archivo de test
+
+### Documentación Completa
+
+Ver: `c:\xampp\htdocs\GUIA_DESPLIEGUE_INFINITYFREE.md`
+
+### Usuarios por Defecto
+
+- **Admin**: cristian / admin123
+- **Supervisores**: araceli, lisbeth, yovani, wilmer / admin123
+
+cambiar el nombre a (ALMACEN SOTANO)
+registre de salida de prendas

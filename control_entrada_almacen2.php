@@ -193,6 +193,46 @@ if (is_array($detalles_prenda)) {
     }
 }
 $tiene_datos = !empty($items_data);
+
+// Calcular estadísticas para el tablero
+$stats_colores = [];
+$stats_tallas = [];
+$total_items_tablero = 0;
+
+foreach ($items_data as $item) {
+    $color = trim($item['color_codigo'] ?? $item['color'] ?? '');
+    
+    // Procesar todas las tallas
+    $tallas = ['2', '4', '6', '8', '10', '12', '14', '16', 'XS', 'S', 'M', 'L', 'XL', 'XXL'];
+    foreach ($tallas as $talla) {
+        $key = 'talla_' . $talla;
+        $cantidad = intval($item[$key] ?? 0);
+        
+        if ($cantidad > 0) {
+            $total_items_tablero += $cantidad;
+            
+            // Contar por color
+            if ($color !== '') {
+                if (!isset($stats_colores[$color])) {
+                    $stats_colores[$color] = 0;
+                }
+                $stats_colores[$color] += $cantidad;
+            }
+            
+            // Contar por talla
+            if (!isset($stats_tallas[$talla])) {
+                $stats_tallas[$talla] = 0;
+            }
+            $stats_tallas[$talla] += $cantidad;
+        }
+    }
+}
+
+// Ordenar
+arsort($stats_colores);
+ksort($stats_tallas);
+
+function h($s) { return htmlspecialchars($s ?? ''); }
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -368,6 +408,9 @@ tbody tr:nth-child(10) { animation-delay: 1.05s; }
 </style>
 </head>
 <body>
+    <?php $loading_message = 'Cargando Control de Entrada...'; ?>
+    <?php include __DIR__ . '/includes/loading_screen.php'; ?>
+    
     <div class="container-fluid">
         <div class="main-container">
             
@@ -615,6 +658,168 @@ tbody tr:nth-child(10) { animation-delay: 1.05s; }
                             </div>
                         </div>
                     </div>
+                    
+                    <!-- Tablero de Estadísticas de Prendas -->
+                    <?php if ($transferencia_data): ?>
+                    <div class="card mb-3" style="background: linear-gradient(135deg, #FFF8F0 0%, #FFFFFF 100%); border-left: 4px solid #FF8C00;">
+                        <div class="card-header bg-warning bg-opacity-25">
+                            <h6 class="mb-0">
+                                <i class="fas fa-chart-bar text-imbox-orange me-2"></i>
+                                Resumen de Datos Recibidos
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <!-- Total de Items -->
+                            <div class="alert alert-warning border-0 mb-3" style="background: linear-gradient(135deg, #FFA500 0%, #FFB84D 100%);">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <?php if ($total_items_tablero > 0): ?>
+                                        <h4 class="text-white mb-0">
+                                            <i class="fas fa-boxes me-2"></i>
+                                            Total de Prendas Ingresadas: <strong><?php echo number_format($total_items_tablero); ?></strong>
+                                        </h4>
+                                        <p class="text-white mb-0" style="opacity: 0.9; font-size: 0.9em;">
+                                            <i class="fas fa-check-circle me-1"></i>
+                                            Suma de todas las tallas en la tabla
+                                            <?php if (!empty($transferencia_data['tipo_prenda'])): ?>
+                                                · Tipo: <strong><?= h($transferencia_data['tipo_prenda']) ?></strong>
+                                            <?php endif; ?>
+                                        </p>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="col-md-4 text-end">
+                                        <div class="text-white" style="font-size: 2.5rem; font-weight: bold; opacity: 0.3;">
+                                            <?php echo $total_items_tablero > 0 ? '✅' : '📦'; ?>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <!-- Por Color -->
+                                <div class="col-md-6">
+                                    <div class="card border-0 shadow-sm h-100">
+                                        <div class="card-header bg-success text-white">
+                                            <h6 class="mb-0">
+                                                <i class="fas fa-palette me-2"></i>
+                                                Distribución por Color
+                                            </h6>
+                                        </div>
+                                        <div class="card-body" style="max-height: 250px; overflow-y: auto;">
+                                            <table class="table table-sm table-hover mb-0">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Color / Código</th>
+                                                        <th class="text-end">Cantidad</th>
+                                                        <th class="text-end">%</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <?php foreach ($stats_colores as $color => $cantidad): 
+                                                        $porcentaje = $total_items_tablero > 0 ? ($cantidad / $total_items_tablero) * 100 : 0;
+                                                    ?>
+                                                    <tr>
+                                                        <td>
+                                                            <span class="badge bg-light text-dark">
+                                                                <?php echo h($color); ?>
+                                                            </span>
+                                                        </td>
+                                                        <td class="text-end">
+                                                            <strong class="text-success"><?php echo number_format($cantidad); ?></strong>
+                                                        </td>
+                                                        <td class="text-end">
+                                                            <small class="text-muted"><?php echo number_format($porcentaje, 1); ?>%</small>
+                                                        </td>
+                                                    </tr>
+                                                    <?php endforeach; ?>
+                                                    <?php if (empty($stats_colores)): ?>
+                                                    <tr>
+                                                        <td colspan="3" class="text-center text-muted py-4">
+                                                            <i class="fas fa-arrow-down fa-2x mb-2 d-block"></i>
+                                                            <strong>Ingresa colores en la tabla</strong>
+                                                            <br>
+                                                            <small>Los datos aparecerán aquí automáticamente</small>
+                                                        </td>
+                                                    </tr>
+                                                    <?php endif; ?>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Por Talla -->
+                                <div class="col-md-6">
+                                    <div class="card border-0 shadow-sm h-100">
+                                        <div class="card-header bg-warning text-dark">
+                                            <h6 class="mb-0">
+                                                <i class="fas fa-ruler me-2"></i>
+                                                Distribución por Talla
+                                            </h6>
+                                        </div>
+                                        <div class="card-body" style="max-height: 250px; overflow-y: auto;">
+                                            <table class="table table-sm table-hover mb-0">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Talla</th>
+                                                        <th class="text-end">Cantidad</th>
+                                                        <th class="text-end">%</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <?php foreach ($stats_tallas as $talla => $cantidad): 
+                                                        $porcentaje = $total_items_tablero > 0 ? ($cantidad / $total_items_tablero) * 100 : 0;
+                                                    ?>
+                                                    <tr>
+                                                        <td>
+                                                            <span class="badge bg-light text-dark">
+                                                                <?php echo h($talla); ?>
+                                                            </span>
+                                                        </td>
+                                                        <td class="text-end">
+                                                            <strong class="text-warning"><?php echo number_format($cantidad); ?></strong>
+                                                        </td>
+                                                        <td class="text-end">
+                                                            <small class="text-muted"><?php echo number_format($porcentaje, 1); ?>%</small>
+                                                        </td>
+                                                    </tr>
+                                                    <?php endforeach; ?>
+                                                    <?php if (empty($stats_tallas)): ?>
+                                                    <tr>
+                                                        <td colspan="3" class="text-center text-muted py-4">
+                                                            <i class="fas fa-arrow-down fa-2x mb-2 d-block"></i>
+                                                            <strong>Ingresa cantidades por talla</strong>
+                                                            <br>
+                                                            <small>El resumen aparecerá aquí automáticamente</small>
+                                                        </td>
+                                                    </tr>
+                                                    <?php endif; ?>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Nota informativa -->
+                            <?php if ($total_items_tablero > 0): ?>
+                            <div class="alert alert-success border-0 mt-3 mb-0">
+                                <i class="fas fa-check-circle me-2"></i>
+                                <strong>Datos ingresados:</strong> El resumen muestra <?php echo number_format($total_items_tablero); ?> prendas registradas.
+                                <?php 
+                                $esperado = intval($transferencia_data['total_items'] ?? 0);
+                                if ($esperado > 0 && $total_items_tablero != $esperado): 
+                                    $diferencia = abs($esperado - $total_items_tablero);
+                                ?>
+                                    <br><i class="fas fa-exclamation-triangle me-1"></i>
+                                    <strong>Nota:</strong> Se esperaban <?php echo $esperado; ?> items 
+                                    (diferencia: <?php echo $total_items_tablero > $esperado ? '+' : '-'; ?><?php echo $diferencia; ?>)
+                                <?php endif; ?>
+                            </div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <?php endif; ?>
                     
                     <!-- Tabla de Tallas -->
                     <div class="card mb-3">

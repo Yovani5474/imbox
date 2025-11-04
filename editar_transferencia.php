@@ -143,9 +143,54 @@ tbody tr:nth-child(10) { animation-delay: 1.05s; }
 ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
 ::-webkit-scrollbar-thumb { background: linear-gradient(to bottom, #FF8C00, #FFA500); border-radius: 10px; }
 ::-webkit-scrollbar-thumb:hover { background: linear-gradient(to bottom, #E67E00, #FF8C00); }
+
+/* Estilos para campos animados */
+.form-control-animated {
+    transition: all 0.3s ease;
+    border: 2px solid #e0e0e0;
+}
+
+.form-control-animated:focus {
+    border-color: #FF8C00;
+    box-shadow: 0 0 0 0.2rem rgba(255, 140, 0, 0.25);
+    transform: translateY(-2px);
+}
+
+.form-control-animated:hover {
+    border-color: #FFB84D;
+}
+
+/* Mejora visual para badges de feedback */
+.form-text {
+    margin-top: 0.5rem;
+    font-size: 0.875em;
+    padding: 0.25rem 0.5rem;
+    background: #f8f9fa;
+    border-radius: 5px;
+    display: inline-block;
+}
+
+/* Efecto hover en botones */
+.btn-outline-secondary:hover {
+    background: linear-gradient(135deg, #FF8C00 0%, #FFA500 100%);
+    border-color: #FF8C00;
+    color: white;
+}
+
+/* Validación visual */
+input:required:invalid {
+    border-left: 3px solid #FFC107;
+}
+
+input:required:valid {
+    border-left: 3px solid #28A745;
+}
 </style>
 </head>
 <body>
+    <?php $loading_message = 'Cargando Editor de Transferencias...'; ?>
+    <?php include __DIR__ . '/includes/loading_screen.php'; ?>
+    
     <div class="container-fluid">
         <div class="main-container">
             
@@ -202,9 +247,30 @@ tbody tr:nth-child(10) { animation-delay: 1.05s; }
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">Total Items <span class="text-danger">*</span></label>
-                            <input type="number" class="form-control" name="total_items" 
-                                   value="<?= h($transferencia['total_items']) ?>" min="1" required>
+                            <label class="form-label">
+                                <i class="fas fa-boxes me-1"></i>Total Items <span class="text-danger">*</span>
+                                <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                   title="Cantidad total de prendas" style="font-size: 0.8em; color: #6c757d;"></i>
+                            </label>
+                            <div class="input-group">
+                                <button class="btn btn-outline-secondary" type="button" onclick="decrementarItems()">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <input type="number" class="form-control form-control-animated text-center" 
+                                       name="total_items" id="totalItems"
+                                       value="<?= h($transferencia['total_items']) ?>" min="1" required
+                                       style="font-weight: 700; font-size: 1.2em;">
+                                <button class="btn btn-outline-secondary" type="button" onclick="incrementarItems()">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                                <span class="input-group-text bg-success text-white">
+                                    <i class="fas fa-check"></i>
+                                </span>
+                            </div>
+                            <div class="form-text">
+                                <i class="fas fa-calculator text-info me-1"></i>
+                                <span id="itemsText"><?= h($transferencia['total_items']) ?> item<?= $transferencia['total_items'] > 1 ? 's' : '' ?> seleccionado<?= $transferencia['total_items'] > 1 ? 's' : '' ?></span>
+                            </div>
                         </div>
 
                         <!-- Detalles de Prenda -->
@@ -216,23 +282,63 @@ tbody tr:nth-child(10) { animation-delay: 1.05s; }
                         </div>
 
                         <div class="col-md-4">
-                            <label class="form-label">Tipo de Prenda</label>
-                            <select class="form-select" name="tipo_prenda">
-                                <option value="">-- Seleccionar --</option>
+                            <label class="form-label">
+                                <i class="fas fa-tshirt me-1"></i>Tipo de Prenda
+                                <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                   title="Tipo de prenda a transferir" style="font-size: 0.8em; color: #6c757d;"></i>
+                            </label>
+                            <select class="form-select form-control-animated" name="tipo_prenda" id="tipoPrenda">
+                                <option value="">-- Seleccionar tipo --</option>
                                 <?php
-                                $tipos = ['Camisa', 'Pantalón', 'Blusa', 'Vestido', 'Falda', 'Chaqueta', 'Polo', 'Short', 'Otros'];
-                                foreach ($tipos as $tipo):
-                                    $selected = ($transferencia['tipo_prenda'] === $tipo) ? 'selected' : '';
+                                $tipos = [
+                                    'Camisa' => '👔 Camisa',
+                                    'Pantalón' => '👖 Pantalón',
+                                    'Blusa' => '👚 Blusa',
+                                    'Vestido' => '👗 Vestido',
+                                    'Falda' => '🩱 Falda',
+                                    'Chaqueta' => '🧥 Chaqueta',
+                                    'Polo' => '👕 Polo',
+                                    'Short' => '🩳 Short',
+                                    'Otros' => '🎽 Otros'
+                                ];
+                                foreach ($tipos as $valor => $texto):
+                                    $selected = ($transferencia['tipo_prenda'] === $valor) ? 'selected' : '';
                                 ?>
-                                    <option value="<?= h($tipo) ?>" <?= $selected ?>><?= h($tipo) ?></option>
+                                    <option value="<?= h($valor) ?>" <?= $selected ?>><?= $texto ?></option>
                                 <?php endforeach; ?>
                             </select>
+                            <div class="form-text">
+                                <i class="fas fa-tag text-primary me-1"></i>
+                                <span id="prendaSeleccionada"><?= $transferencia['tipo_prenda'] ? h($transferencia['tipo_prenda']) . ' seleccionado' : 'Tipo no seleccionado' ?></span>
+                            </div>
                         </div>
 
                         <div class="col-md-4">
-                            <label class="form-label">Color</label>
-                            <input type="text" class="form-control" name="color" 
-                                   value="<?= h($transferencia['color']) ?>" placeholder="Ej: Azul, Rojo...">
+                            <label class="form-label">
+                                <i class="fas fa-palette me-1"></i>Color
+                                <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                   title="Color de la prenda" style="font-size: 0.8em; color: #6c757d;"></i>
+                            </label>
+                            <input type="text" class="form-control form-control-animated" name="color" id="colorPrenda"
+                                   value="<?= h($transferencia['color']) ?>" placeholder="Ej: Azul, Rojo, Negro..." list="coloresComunes">
+                            <datalist id="coloresComunes">
+                                <option value="Blanco">
+                                <option value="Negro">
+                                <option value="Azul">
+                                <option value="Rojo">
+                                <option value="Verde">
+                                <option value="Amarillo">
+                                <option value="Rosa">
+                                <option value="Gris">
+                                <option value="Marrón">
+                                <option value="Beige">
+                                <option value="Naranja">
+                                <option value="Morado">
+                            </datalist>
+                            <div class="form-text">
+                                <i class="fas fa-brush text-success me-1"></i>
+                                <span id="colorTexto"><?= $transferencia['color'] ? 'Color: ' . h($transferencia['color']) : 'Escribe o selecciona un color' ?></span>
+                            </div>
                         </div>
 
                         <div class="col-md-4">
@@ -371,6 +477,60 @@ tbody tr:nth-child(10) { animation-delay: 1.05s; }
                 setTimeout(() => alert.remove(), 500);
             });
         }, 3000);
+        
+        // ========== FUNCIONES INTERACTIVAS ==========
+        
+        // Incrementar/Decrementar items
+        function incrementarItems() {
+            const input = document.getElementById('totalItems');
+            let value = parseInt(input.value) || 0;
+            input.value = value + 1;
+            actualizarTextoItems();
+        }
+        
+        function decrementarItems() {
+            const input = document.getElementById('totalItems');
+            let value = parseInt(input.value) || 0;
+            if (value > 1) {
+                input.value = value - 1;
+                actualizarTextoItems();
+            }
+        }
+        
+        function actualizarTextoItems() {
+            const value = parseInt(document.getElementById('totalItems').value) || 0;
+            const texto = value === 1 ? '1 item seleccionado' : `${value} items seleccionados`;
+            document.getElementById('itemsText').textContent = texto;
+        }
+        
+        // Actualizar texto de tipo de prenda
+        document.getElementById('tipoPrenda')?.addEventListener('change', function() {
+            if (this.value) {
+                document.getElementById('prendaSeleccionada').innerHTML = `<strong>${this.value}</strong> seleccionado`;
+            } else {
+                document.getElementById('prendaSeleccionada').textContent = 'Tipo no seleccionado';
+            }
+        });
+        
+        // Actualizar texto de color
+        document.getElementById('colorPrenda')?.addEventListener('input', function() {
+            if (this.value) {
+                document.getElementById('colorTexto').innerHTML = `Color: <strong>${this.value}</strong>`;
+            } else {
+                document.getElementById('colorTexto').textContent = 'Escribe o selecciona un color';
+            }
+        });
+        
+        // Actualizar contador de items en tiempo real
+        document.getElementById('totalItems')?.addEventListener('input', function() {
+            actualizarTextoItems();
+        });
+        
+        // Inicializar tooltips de Bootstrap
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
     </script>
 </body>
 </html>
